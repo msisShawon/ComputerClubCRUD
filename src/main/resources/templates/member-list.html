@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Members · Computer Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a href="/members" class="brand">Computer Club<small>Membership Console</small></a>
+    <a class="btn btn-accent" th:href="@{/members/new}">+ New Member</a>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Member Directory</p>
+      <h1>Members</h1>
+    </div>
+    <span class="count-pill" th:text="${#lists.size(members)} + ' total'">0 total</span>
+  </div>
+
+  <div class="board" th:if="${#lists.size(members) > 0}">
+    <table>
+      <thead>
+      <tr>
+        <th>No.</th>
+        <th>Member</th>
+        <th>Contact</th>
+        <th>Joined</th>
+        <th>Fee</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="member, iter : ${members}">
+        <td class="row-no" th:text="${iter.count}">1</td>
+        <td class="cell-primary" th:text="${member.fullName}">Jane Doe</td>
+        <td>
+          <div th:text="${member.email}">jane@example.com</div>
+          <div class="cell-sub" th:text="${member.phone}">+880 000-0000</div>
+        </td>
+        <td th:text="${#temporals.format(member.joinDate, 'dd MMM yyyy')}">01 Jan 2026</td>
+        <td th:text="${'৳ ' + #numbers.formatDecimal(member.monthlyFee, 1, 2)}">৳ 0.00</td>
+        <td>
+          <span class="chip" th:classappend="${'status-' + member.membershipStatus}"
+                th:text="${member.membershipStatus}">ACTIVE</span>
+        </td>
+        <td>
+          <div class="row-actions">
+            <a class="btn btn-ghost btn-sm" th:href="@{/members/edit/{id}(id=${member.id})}">Edit</a>
+            <a class="btn btn-danger btn-sm delete-link"
+               th:href="@{/members/delete/{id}(id=${member.id})}"
+               th:data-name="${member.fullName}">Delete</a>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state board" th:if="${#lists.size(members) == 0}">
+    <h3>No members yet</h3>
+    <p>Add your first member to start building the directory.</p>
+    <a class="btn btn-accent" style="margin-top:14px" th:href="@{/members/new}">+ New Member</a>
+  </div>
+</main>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const flashMessage = /*[[${message}]]*/ null;
+  if (flashMessage) {
+    Swal.fire({
+      icon: 'success',
+      title: flashMessage,
+      timer: 2200,
+      showConfirmButton: false,
+      background: '#111417',
+      color: '#f4f2ec'
+    });
+  }
+
+  document.querySelectorAll('.delete-link').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      const href = this.getAttribute('href');
+      const name = this.getAttribute('data-name');
+      Swal.fire({
+        title: 'Remove this member?',
+        text: name + ' will be permanently removed from the directory.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#c0392b',
+        cancelButtonColor: '#3a3f46',
+        background: '#111417',
+        color: '#f4f2ec'
+      }).then(function (result) {
+        if (result.isConfirmed) {
+          window.location.href = href;
+        }
+      });
+    });
+  });
+  /*]]>*/
+</script>
+</body>
+</html>
